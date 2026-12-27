@@ -1,0 +1,58 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: yours-studio-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: yours_studio
+      POSTGRES_USER: yours_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-yours_studio_secret}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U yours_admin -d yours_studio"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: yours-studio-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/yours_studio
+      SPRING_DATASOURCE_USERNAME: yours_admin
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-yours_studio_secret}
+      JWT_SECRET: ${JWT_SECRET:-YoursStudioMyanmarFashionMarketplaceSuperSecretJwtKey2026!}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-your-google-client-id.apps.googleusercontent.com}
+      TELEGRAM_OIDC_CLIENT_ID: ${TELEGRAM_OIDC_CLIENT_ID:-your-telegram-bot-client-id}
+      TELEGRAM_OIDC_CLIENT_SECRET: ${TELEGRAM_OIDC_CLIENT_SECRET:-your-telegram-bot-client-secret}
+      MMQR_MERCHANT_ID: ${MMQR_MERCHANT_ID:-MM104YOURSSTUDIO001}
+      MMQR_WEBHOOK_SECRET: ${MMQR_WEBHOOK_SECRET:-mmqr_sandbox_hmac_secret_2026}
+      CLOUDINARY_URL: ${CLOUDINARY_URL:-cloudinary://api_key:api_secret@yours-studio}
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: yours-studio-web
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      VITE_API_BASE_URL: http://localhost:8080/api/v1
+      VITE_WS_URL: ws://localhost:8080/ws
+    ports:
+      - "5173:80"
+
+volumes:
+  postgres_data:

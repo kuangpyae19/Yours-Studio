@@ -1,0 +1,13 @@
+{
+  "name": "yours-studio-monorepo",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Yours Studio — Myanmar Unified Fashion Marketplace Monorepo",
+  "scripts": {
+    "install:frontend": "npm --prefix frontend install",
+    "dev": "npm --prefix frontend run dev",
+    "start": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "preview": "npm --prefix frontend run preview"
+  }
+}
